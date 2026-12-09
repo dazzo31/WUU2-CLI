@@ -24,6 +24,9 @@ on:
     branches: [ master, main ]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   validate:
     name: Release gate + test suite (Windows PowerShell 5.1)
