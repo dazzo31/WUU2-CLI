@@ -157,7 +157,9 @@ if (-not (Get-Command Write-WuuAuditEventLogAnchor -ErrorAction SilentlyContinue
     $degrade = $null
     $threw = $false
     try {
-        $degrade = Write-WuuAuditEventLogAnchor -HeadHash 'ABC' -Seq 1 -Source 'WUU2-NoSuchSource-Test' -LogName 'NoSuchLog-Test'
+        # Use an invalid Event Log name (':' and '\' are forbidden by Windows) so registration and
+        # writing fail deterministically even on elevated CI runners.
+        $degrade = Write-WuuAuditEventLogAnchor -HeadHash 'ABC' -Seq 1 -Source 'WUU2-NoSuchSource-Test' -LogName 'NoSuch:Invalid\Log'
     } catch { $threw = $true }
     Assert-False $threw 'an unwritable event log is REPORTED, not thrown (it must never fail the operation it audits)'
     if (-not $threw) {
