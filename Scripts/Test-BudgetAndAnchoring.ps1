@@ -365,7 +365,9 @@ if ((Get-Command Write-WuuAuditEventLogAnchor -ErrorAction SilentlyContinue) -an
         $threwAW = $false
         $degradedAW = $null
         try {
-            $degradedAW = Write-WuuAuditEventLogAnchor -HeadHash 'GATE' -Seq 1 -Source 'WUU2-GateNoSuchSource' -LogName 'WUU2-GateNoSuchLog'
+            # Use an invalid Event Log name (':' and '\' are forbidden by Windows) so registration and
+            # writing fail deterministically even on elevated CI runners (where a valid new log name succeeds).
+            $degradedAW = Write-WuuAuditEventLogAnchor -HeadHash 'GATE' -Seq 1 -Source 'WUU2-GateNoSuchSource' -LogName 'WUU2-Gate:Invalid\Log'
         } catch { $threwAW = $true }
         if ($threwAW) {
             Fail 'the event-log anchor THREW on an unusable sink - it must report and never fail the operation it audits (P3/SS26)'
